@@ -10,18 +10,18 @@ NixOSはNixパッケージマネジャーを利用ひたリナックスディス
 
 ## ページ
 
-- [インストール](pages/install.md) 未完成
-- [tips](pages/tips.md)
-- [日本語入力](pages/japanese-input.md)
-- [NixOS 用語集](pages/terminology.md)
-- [日々の手入れ](pages/using-nixos.md)
-- TODO [NixOSの仕組み](pages/internals.md)
-- TODO [configuration.nix](pages/configuration.nix.md)
+- [インストール](pages/install) 未完成
+- [tips](pages/tips)
+- [日本語入力](pages/japanese-input)
+- [NixOS 用語集](pages/terminology)
+- [日々の手入れ](pages/using-nixos)
+- TODO [NixOSの仕組み](pages/internals)
+- TODO [configuration.nix](pages/configuration.nix)
 
-- [cron](pages/cron.md) ([english](pages/cron.en.md))
-- [systemd](pages/systemd.md)
-- [nix-shell](pages/nix-shell.md)
-- TODO [モジュール開発](pages/module-dev.md) ([english](pages/module-dev.en.md))
+- [cron](pages/cron.md) ([english](pages/cron.en))
+- [systemd](pages/systemd)
+- [nix-shell](pages/nix-shell)
+- TODO [モジュール開発](pages/module-dev) ([english](pages/module-dev.en))
 
 ## リンク
 
