@@ -90,7 +90,7 @@ $ nix-channel --list
 $ nix-env -u
 ```
 
-グローバルパッケージは
+システムパッケージは
 
 ```shell
 $ nixos-rebuild switch
@@ -98,7 +98,21 @@ $ nixos-rebuild switch
 
 で更新できます。
 
-※`nixos-rebuild switch`は`configuration.nix`を再評価しますので、パッケージ以外にサービスやモジュールを同時にアップデートします。
+`nixos-rebuild switch`は`configuration.nix`を再評価し、パッケージ以外にサービスやモジュールを同時にアップデートします。
+
+アップデート結果を試す場合はアップデート後の状態のバーチャルマシンを作れます
+
+```shell
+$ nixos-rebuild build-vm
+```
+
+コマンドを実行したフォルダーに`result/bin`フォルダーが作成され、その中にバーチャルマシンの起動プログラムがあります。
+
+```shell
+$ ./result/bin/run-*-vm
+```
+
+※ バーチャルマシンにはホストのデータがアクセスできないので、ユーザ等のデータは利用できません。
 
 ## パッケージを試す
 
@@ -130,7 +144,7 @@ $ nix-env -e firefox
 $ nixos-rebuild switch
 ```
 
-### ガーベージコレクション
+## ガーベージコレクション
 
 NixOSのロールバック機能のために以前のプロフィール世代に利用されているパッケージが必要です。
 古いプロフィール世代を削除することで、NixOSは不要なパッケージを判断し、ストアから削除します。
@@ -143,11 +157,65 @@ $ nix-collect-garbage --delete-older-than 14d
 
 使い方によってNixストアの利用領域は大きくなりやすいので、定期的にガーベージコレクションを行いたいです。
 
+# プロフィール世代のリストアップ
 
+ユーザプロフィールは
 
+```shell
+$ nix-env --list-generations
+```
 
+システムプロフィールは(root権限必要)
 
+```
+$ nix-env -p /nix/var/nix/profiles/system --list-generations
+```
 
+## ロールバック
+
+プロフィール世代とシステム世代をそれぞれロールバックできます。
+
+### ユーザプロフィールのロールバック
+
+まずは`nix-env`で世代を確認します
+
+```shell
+$ nix-env --list-generations
+```
+
+18世代目にロールバックしたい場合は
+
+```shell
+$ nix-env --switch-generation 18
+```
+
+### システムプロフィール
+
+まずは`nix-env`で世代を確認します
+
+```
+$ nix-env -p /nix/var/nix/profiles/system --list-generations
+```
+
+105世代目にロールバックしたい場合は
+
+```shell
+$ nix-env -p /nix/var/nix/profiles/system --switch-generation 105
+```
+
+### チェンネル
+
+まずは`nix-env`で世代を確認します
+
+```
+$ nix-env -p /nix/var/nix/profiles/per-user/root/channels --list-generations
+```
+
+22世代目にロールバックしたい場合は
+
+```shell
+$ nix-env -p /nix/var/nix/profiles/per-user/root/channels --switch-generation 22
+```
 
 
 
