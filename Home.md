@@ -10,7 +10,7 @@ NixOSはNixパッケージマネジャーを利用ひたリナックスディス
 
 ## ページ
 
-- [インストール](install) 未完成
+- [インストール](install)
 - [tips](tips)
 - [日本語入力](japanese-input)
 - [NixOS 用語集](terminology)
