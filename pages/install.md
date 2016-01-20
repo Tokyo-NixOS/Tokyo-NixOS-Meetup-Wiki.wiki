@@ -177,7 +177,7 @@ $ mkfs.ext4 -L boot /dev/sda1
 
 ---
 
-**GPT**の場合はfat32
+**GPT**の場合は`fat32`にしないと行けないです
 
 ```shell
 $ mkfs.fat -F32 /dev/sda1
@@ -211,7 +211,7 @@ $ mkdir /mnt/boot
 
 ---
 
-で`/boot`をマウントします。(MBRの場合)
+MBRの場合はラベルを利用して`/boot`をマウントします。
 
 ```bash
 $ mount /dev/disk/by-label/boot /mnt/boot
