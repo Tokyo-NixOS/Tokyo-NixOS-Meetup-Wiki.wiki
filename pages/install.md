@@ -1,5 +1,13 @@
 # NixOSのインストール
 
+## 前書
+
+NixOSのインストール自体は難しくないですがコマンドラインを利用します。  
+気をつけたいところはパーティショニングです。  
+コマンドラインインストールをやったことがない場合は一度バーチャルマシンで試すのはいいかもしれません。
+
+---
+
 英語を読める方はぜひ一度公式インストールマニュアルに目を通してください。  
 -> [公式マニュアル](https://nixos.org/nixos/manual/index.html#sec-installation)
 
@@ -35,7 +43,7 @@ MBRとGPTのに種類のパーティションがあります。簡単にまと�
 
 詳しくはArchlinuxのWikiを参考にしてください。-> [GPT か MBR の選択](https://wiki.archlinuxjp.org/index.php/パーティショニング#GPT_.E3.81.8B_MBR_.E3.81.AE.E9.81.B8.E6.8A.9E)
 
-参考までに自マシンのパーティショニングは（1Tのハードディスク）
+参考までに1Tのハードディスクのパーティショニング(GPT):
 
 * `/dev/sda1`に`/boot`を512M 
 * `/dev/sda2`にswapを20G (RAMは16G)
@@ -329,7 +337,9 @@ $ nix-env -i emacs
 
 のコマンドで好きなエディターを利用できます。(ネットワーク必要)
 
-で`configuration.nix`を編集しましょう。  
+`vim`も`emacs`もわからない場合は`nano`が簡単でおすすめです。
+
+`configuration.nix`を編集しましょう。  
 `configuration`はNixOSのメインの設定ファイルであって、変更する事でシステムのいろいろをカスタマイズできます。
 
 Nix言語で書かれていて、オプションがいろいろあります。  
@@ -373,7 +383,8 @@ MBRとGPTそれぞれに設定が異なりますので、利用したパーテ�
 
 ---
 
-GPTの場合はgrubが利用できないが、代わりに`gummiboot`がデフォルトで設定されているはずのため、設定が正しいと確認するだけです。
+GPTの場合はgrubが利用できないが、代わりに`gummiboot`がデフォルトで設定されているはず。
+設定が正しくと記述されているを確認しましょう。
 
 ```nix
   boot.loader.gummiboot.enable = true;
@@ -382,7 +393,7 @@ GPTの場合はgrubが利用できないが、代わりに`gummiboot`がデフ�
 
 ---
 
-ついでにホスト名も設定しましょう
+ついでにホスト名も好きな名前に設定しましょう
 
 ```nix
   networking.hostName = "nixos";
@@ -408,6 +419,90 @@ Wifiを使う場合は`networking.wireless.enable`を有効にします
 
 X11やデスクトップ環境を設定する場合は下記のように設定すれば良いです
 
+### Gnome
+
+```nix
+  services = {
+    xserver = {
+      enable = true;
+      # X11で日本語キーボードレイアウト
+      layout = "jp";
+      displayManager.gdm.enable = true;
+      desktopManager.gnome3.enable = true;
+    };
+  };
+```
+
+### KDE
+
+```nix
+  services = {
+    xserver = {
+      enable = true;
+      # X11で日本語キーボードレイアウト
+      layout = "jp";
+      displayManager.kdm.enable = true;
+      desktopManager.kde4.enable = true;
+    };
+  };
+```
+
+### XFCE
+
+```nix
+  services = {
+    xserver = {
+      enable = true;
+      # X11で日本語キーボードレイアウト
+      layout = "jp";
+      desktopManager.xterm.enable = false;
+      desktopManager.xfce.enable = true;
+    };
+  };
+```
+
+### e19 / Enlightenment
+
+```nix
+  services = {
+    xserver = {
+      enable = true;
+      # X11で日本語キーボードレイアウト
+      layout = "jp";
+      desktopManager.xterm.enable = false;
+      desktopManager.xfce.enable = true;
+    };
+  };
+```
+
+### i3
+
+```nix
+  services = {
+    xserver = {
+      enable = true;
+      # X11で日本語キーボード
+      layout = "jp";
+      windowManager.i3.enable = true;
+      desktopManager.xterm.enable = false;
+    };
+  };
+```
+
+### Awesome
+
+```nix
+  services = {
+    xserver = {
+      enable = true;
+      # X11で日本語キーボード
+      layout = "jp";
+      windowManager.awesome.enable = true;
+      desktopManager.xterm.enable = false;
+    };
+  };
+```
+
 ### Xmonad
 
 ```nix
@@ -425,18 +520,21 @@ X11やデスクトップ環境を設定する場合は下記のように設定�
   };
 ```
 
-### KDE
+---
+
+デフォルトのディスプレイマネージャーはSLiMとなります。  
+使えなくはないですが、多少古いので他のディスプレイマネージャーを利用したいかたもいます
+
+LightDMの場合
 
 ```nix
-  services = {
-    xserver = {
-      enable = true;
-      # X11で日本語キーボードレイアウト
-      layout = "jp";
-      displayManager.kdm.enable = true;
-      desktopManager.kde4.enable = true;
-    };
-  };
+  services.xserver.displayManager.lightdm.enable = true;
+```
+
+SDDMの場合
+
+```nix
+  services.xserver.displayManager.sddm.enable = true;
 ```
 
 ユーザ作成も`configuration.nix`でできます。
@@ -473,7 +571,7 @@ $ poweroff
 
 再起動しましたら、設定したX11環境のログインもしくはプロンプトのログインが出ます。  
 
-`configuration.nix`でユーザを作り、X11環境を利用場合は、そのユーザのパスワードが設定されていないので、`ctrl + alt + F2`で別なバーチャルコンソールで`root`としてログインし、`passwd`コマンドでパスワードを設定しましょう。  
+`configuration.nix`でユーザを作り、X11環境を利用場合は、そのユーザのパスワードが設定されていないので、`ctrl+alt+F2`で別なバーチャルコンソールで`root`としてログインし、`passwd`コマンドでパスワードを設定しましょう。  
 ユーザ名が`foo`であれば:
 
 ```
@@ -486,7 +584,7 @@ $ passwd foo
 $ exit
 ```
 
-`ctrl + alt + F7`でX11のバーチャルコンソールに戻り、`configuration.nix`で設定したユーザでログインできます！
+`ctrl+alt+F7`でX11のバーチャルコンソールに戻り、`configuration.nix`で設定したユーザでログインできます！
 
-これでセットアップは完了しました。
+これでセットアップが完了しました。
 

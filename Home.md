@@ -16,7 +16,7 @@ NixOSはNixパッケージマネジャーを利用ひたリナックスディス
 - [NixOS 用語集](terminology)
 - [日々の手入れ](using-nixos)
 - TODO [NixOSの仕組み](internals)
-- TODO [configuration.nix](configuration.nix)
+- [configuration.nix](configuration.nix)
 
 - [cron](pages/cron.md) ([english](cron.en))
 - [systemd](systemd)
