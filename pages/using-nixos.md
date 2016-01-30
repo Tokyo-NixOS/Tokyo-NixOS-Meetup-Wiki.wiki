@@ -58,8 +58,8 @@ $ nix-env -i firefox
 $ nixos-rebuild switch
 ```
 
-- メリット: root権限が必要
-- デメリット: 宣言型である
+- メリット: 宣言型である
+- デメリット: root権限が必要
 
 ## パッケージのアップデート
 
