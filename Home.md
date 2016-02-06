@@ -15,7 +15,7 @@ NixOSはNixパッケージマネジャーを利用ひたリナックスディス
 - [日本語入力](japanese-input)
 - [NixOS 用語集](terminology)
 - [日々の手入れ](using-nixos)
-- TODO [NixOSの仕組み](internals)
+- [NixOSの仕組み](internals)
 - [configuration.nix](configuration.nix)
 
 - [cron](pages/cron.md) ([english](cron.en))
@@ -28,3 +28,5 @@ NixOSはNixパッケージマネジャーを利用ひたリナックスディス
 - [NixOSマニュアル](https://nixos.org/nixos/manual/)
 - [開発者マニュアル](https://nixos.org/nixpkgs/manual/)
 - [nixマニュアル](http://nixos.org/nix/manual/)
+
+このWikiに修正や情報を追加したい場合はお気軽にお願いします！

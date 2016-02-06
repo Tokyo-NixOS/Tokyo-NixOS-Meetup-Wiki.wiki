@@ -470,7 +470,7 @@ X11やデスクトップ環境を設定する場合は下記のように設定�
       # X11で日本語キーボードレイアウト
       layout = "jp";
       desktopManager.xterm.enable = false;
-      desktopManager.xfce.enable = true;
+      desktopManager.e19.enable = true;
     };
   };
 ```
@@ -483,8 +483,8 @@ X11やデスクトップ環境を設定する場合は下記のように設定�
       enable = true;
       # X11で日本語キーボード
       layout = "jp";
-      windowManager.i3.enable = true;
       desktopManager.xterm.enable = false;
+      windowManager.i3.enable = true;
     };
   };
 ```
@@ -497,8 +497,8 @@ X11やデスクトップ環境を設定する場合は下記のように設定�
       enable = true;
       # X11で日本語キーボード
       layout = "jp";
-      windowManager.awesome.enable = true;
       desktopManager.xterm.enable = false;
+      windowManager.awesome.enable = true;
     };
   };
 ```
