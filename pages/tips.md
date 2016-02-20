@@ -30,3 +30,37 @@ $ qutebrowser
 $ nox browser
 ```
 
+## nixpkgs
+
+### nixpkgsからマニュアルを生成する
+
+nixpkgsのルートフォルダーからマニュアルを生成できます。
+
+```shell
+$ nix-build -A manual ./nixos/release.nix
+```
+
+このコマンドの結果でパスが表示されます(例`/nix/store/7ifwmq7wpyzsxlf3ciskss1zixqfzdzz-nixos-manual)、マニュアルはこのフォルダーに入っています。
+
+次のコマンドでPDFのマニュアルを生成できます。
+
+```shell
+$ nix-build -A manualPDF ./nixos/release.nix
+```
+
+### nixpkgsからISOイメージの生成
+
+nixpkgsのルートフォルダーからNixOSのインストールCDのISOイメージを生成できます。
+
+```shell
+$ nix-build -A iso_minimal ./nixos/release.nix
+```
+
+次のコマンドでグラフィックNixOSのインストールCDのISOイメージを生成できます。
+
+```shell
+$ nix-build -A iso_graphical ./nixos/release.nix
+```
+
+ISOの生成はNix言語で定義されているため簡単にカスタマイズできます。(`nixos/release.nix`参考)
+
