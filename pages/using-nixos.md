@@ -42,7 +42,7 @@ $ nix-channel --add https://nixos.org/channels/nixos-unstable nixos
 ### チェンネルのアップデート
 
 ```shell
-$ nix-channel --upgrade
+$ nix-channel --update
 ```
 
 ## パッケージ
