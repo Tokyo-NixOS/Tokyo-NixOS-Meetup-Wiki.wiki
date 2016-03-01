@@ -33,7 +33,7 @@ $ nix-channel --list
 $ nix-channel --add https://nixos.org/channels/チェンネル名 nixos
 ```
 
-したがって、`nixos-unstable`チャンネルを利用すうｒ場合は
+したがって、`nixos-unstable`チャンネルを利用する場合は
 
 ```shell
 $ nix-channel --add https://nixos.org/channels/nixos-unstable nixos
