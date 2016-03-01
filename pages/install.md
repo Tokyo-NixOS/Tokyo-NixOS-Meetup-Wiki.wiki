@@ -402,7 +402,7 @@ GPTの場合はgrubが利用できないが、代わりに`gummiboot`がデフ�
 Wifiを使う場合は`networking.wireless.enable`を有効にします
 
 ```nix
-  networking.wireless.enable = "true";
+  networking.wireless.enable = true;
 ```
 
 国際化も設定しましょう
