@@ -140,6 +140,12 @@ $ nixos-rebuild switch --update
 $ nixos-rebuild build-vm
 ```
 
+`nixos-rebuild`には`-I nixos-config=`任意の設定ファイルと`-I nixpkgs=`で任意のnixpkgsパスを利用できます。
+
+```
+$ nixos-rebuild build-vm -I nixpkgs=~/my-project/nixpkgs/ -I nixos-config=~/my-project/configuration.nix
+```
+
 コマンドを実行したフォルダーに`result/bin`フォルダーが作成され、その中にバーチャルマシンの起動プログラムがあります。
 
 ```shell
