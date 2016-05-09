@@ -32,9 +32,15 @@ $ nox browser
 
 ## nixpkgs
 
-### nixpkgsからマニュアルを生成する
+### マニュアルを生成する
 
-nixpkgsのルートフォルダーからマニュアルを生成できます。
+次のコマンドでマニュアルを生成できます。
+
+```shell
+$ nix-build '<nixpkgs/nixos/release.nix>' -A manual
+```
+
+任意`nixpkgs`クローンから
 
 ```shell
 $ nix-build -A manual ./nixos/release.nix
@@ -45,12 +51,24 @@ $ nix-build -A manual ./nixos/release.nix
 次のコマンドでPDFのマニュアルを生成できます。
 
 ```shell
+$ nix-build '<nixpkgs/nixos/release.nix>' -A manualPDF
+```
+
+独自`nixpkgs`クローンから
+
+```shell
 $ nix-build -A manualPDF ./nixos/release.nix
 ```
 
-### nixpkgsからISOイメージの生成
+### ISOイメージの生成
 
-nixpkgsのルートフォルダーからNixOSのインストールCDのISOイメージを生成できます。
+NixOSのインストールCDのISOイメージを生成できます。
+
+```shell
+$ nix-build '<nixpkgs/nixos/release.nix>' -A iso_minimal
+```
+
+独自`nixpkgs`クローンから
 
 ```shell
 $ nix-build -A iso_minimal ./nixos/release.nix
@@ -59,8 +77,29 @@ $ nix-build -A iso_minimal ./nixos/release.nix
 次のコマンドでグラフィックNixOSのインストールCDのISOイメージを生成できます。
 
 ```shell
+$ nix-build '<nixpkgs/nixos/release.nix>' -A iso_graphical
+```
+
+独自`nixpkgs`クローンから
+
+```shell
 $ nix-build -A iso_graphical ./nixos/release.nix
 ```
 
 ISOの生成はNix言語で定義されているため簡単にカスタマイズできます。(`nixos/release.nix`参考)
+
+
+### VirtualBoxマシンの生成
+
+NixOSのVirtualBoxマシンを生成できます。
+
+```shell
+$ nix-build '<nixpkgs/nixos/release.nix>' -A ova
+```
+
+独自`nixpkgs`クローンから
+
+```shell
+$ nix-build -A ova ./nixos/release.nix
+```
 
