@@ -1,9 +1,9 @@
 # パッケージ作成
 
-## パッケージとは
+## Nixのパッケージとは
 
-パッケージはNix Expressionとなります。  
-パッケージ定義のNix Expressionはパッケージを作るレシピとも考えられます。  
+パッケージはNix Expressionで定義されます。  
+Nix Expressionはパッケージを作るレシピとも考えられます。  
 パッケージをパッケージレポジトリ（nixpkgs）か単独ファイルで管理できます。
 
 ## パッケージの例
@@ -17,7 +17,7 @@ stdenv.mkDerivation {
   name = "hello-2.10";
 
   src = fetchurl {
-    url = "mirror://gnu/hello/${name}.tar.gz";
+    url = "mirror://gnu/hello/hello-2.10.tar.gz";
     sha256 = "0ssi1wpaf7plaswqqjwigppsg5fyh99vdlb9kzl7c9lng89ndq1i";
   };
 
@@ -121,7 +121,7 @@ Nix言語では`s.k`は`s`セットの`k`キーのバリューを返します。
 
 ```
   src = fetchurl {
-    url = "mirror://gnu/hello/${name}.tar.gz";
+    url = "mirror://gnu/hello/hello-2.10.tar.gz";
     sha256 = "0ssi1wpaf7plaswqqjwigppsg5fyh99vdlb9kzl7c9lng89ndq1i";
   };
 ```
@@ -150,13 +150,14 @@ Nix言語では`s.k`は`s`セットの`k`キーのバリューを返します。
 { stdenv, fetchurl }:
 
 # stdenv.mkDerivation関すを呼び出し、セットを引数で渡します
-stdenv.mkDerivation {
+stdenv.mkDerivation rec {
 
   # パッケージ名とバージョン
   name = "hello-2.10";
 
   # ソースファイルをfetchurl関数で取得
   src = fetchurl {
+    # rec で再帰セットを使うためにnameキーを参照できます
     url = "mirror://gnu/hello/${name}.tar.gz";
     sha256 = "0ssi1wpaf7plaswqqjwigppsg5fyh99vdlb9kzl7c9lng89ndq1i";
   };
@@ -223,7 +224,7 @@ stdenv.mkDerivation {
 ```nix
 { stdenv, fetchurl, gtk }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation rec {
   name = "hello-2.10";
 
   src = fetchurl {
@@ -283,3 +284,84 @@ in clangStdenv.mkDerivation rec {
 
 `japanese_usage_dictionary`と`icons`は`src`と別圧縮ファイルとなりますが、パッケージビルドには必要です。  
 `src`を解凍した後に、`postUnpack`で`japanese_usage_dictionary`をビルドフォルダーにリンクし、`アイコン`あっすくファイルをビルドフォルダーに解凍します。
+
+
+## パッケージ作成の手順
+
+パッケージを作成する前にはパッケージがnixpkgsで存在しないのを確認しましょう。
+
+作成には2つの方法があります
+
+- ローカルnixpkgsクローンを利用: レポジトリの準備の手間がありますが、プールリクエストしやすいです
+- 単独パッケージ:  簡単に作れますが、PRをする際にレポジトリのクローンの関すの頭の修正が必要となります
+
+初心者に取って一番な単独パッケージの方法から紹介します。
+
+利点としては
+
+- 関数頭がシンプルで済む
+- Nix expressionだけでパッケージをビルドできます
+
+`hello`パッケージの単独バージョンを見ましょう
+
+```nix
+{ pkgs ? import <nixpkgs> {} }: 
+with pkgs;
+
+stdenv.mkDerivation rec {
+  name = "hello-2.10";
+
+  src = fetchurl {
+    url = "mirror://gnu/hello/${name}.tar.gz";
+    sha256 = "0ssi1wpaf7plaswqqjwigppsg5fyh99vdlb9kzl7c9lng89ndq1i";
+  };
+}
+```
+※ 単独パッケージは外部ツールのの連携はないので、`meta`キーは必要内です。
+
+このNix expressionを`hello.nix`に保存して、`nix-build hello.nix`を実行すれば、パッケージをビルドできます。  
+ビルドされた結果は`nix-build`が実行されたフォルダーに`result`と言ったNixストアパッケージへのリンクを作ります。  
+実行可能プログラムは`./result/bin/`以下に入っていますので、実行を試しましょう。
+
+`nixpkgs`でのパッケージの書き方と比べて、関数頭しか変わらないです。  
+では分析しましょう:
+
+```nix
+{ pkgs ? import <nixpkgs> {} }: 
+```
+
+多少わかりにくいので、括弧をつけましょう
+
+```nix
+{ pkgs ? ((import <nixpkgs>) {}) }: 
+```
+
+この短い記述でいろいろをやっています。  
+まずは`{ pkgs }:`は`pkgs`を引数を利用する関数頭です（関数頭はセットと異なって`:`がついています）  
+関数頭で`{ var ? "value" }:`は`var`引数に`"value"`デフォルト値を設定します、言い方を変えて、`var`が渡されていない場合に`var`を`"value"`にします。  
+今回の例では`pkgs`引数のデフォルトバリューを`import <nixpkgs> {}`にします。
+
+`import <nixpkgs> {}`に優先を表す括弧をつけると`((import <nixpkgs>) {})`になります。  
+`import`はNixのビルトイン関数であります、`import`でNix Expressionを文字通りにインポートできます。  
+`<nixpkgs>`は特別省略であり、`NIX_PATH`環境変数で定義された`nixpkgs`を指します。
+
+`<nixpkgs>`のパスは次のコマンドで確認できます:
+
+```bash
+# echo $NIX_PATH
+```
+
+で`import`関数はパスをフォルダーを渡された時に`default.nix`を読み込みますので、`NIX_PATH`の`default.nix`をインポートします。
+
+最後のパーツは`((import <nixpkgs>) {})`の`{}`です、インポートされる`default.nix`は関数であるために引数を渡さないと結果が帰ってこないです。  
+特別な引数を渡す必要は内ので、空セット`{}`を渡します。
+
+説明が大分長くなりましたが、一言でまとめると`{ pkgs ? import <nixpkgs> {} }:`は`pkgs`引数に`nixpkgs`を読み込ませます。
+
+次の行に出てくる`with pkgs;`は`pkgs`のキーを次のexpressionのスコープに共有します。  
+簡単にいいますと`stdenv`と`fetchurl`が`pkgs`に含まれているので、`with`のおかげで`pkgs.stdenv.mkDerivation`や`pkgs.fetchurl`を書く必要がなく、`pkgs`を省略できます。
+
+
+
+
+
