@@ -43,9 +43,10 @@ derivationを書くための言語。
 
 大きくわけて、Nixには
 
-- stable: 安定しているチャンネルで、アップデートはセキュリティフィックスのみ。バージョン番号がついています。
-- unstable: 最新チャンネル、stableより安定性の低いチャンネルが最新のパッケージと機能を利用できます。一般デスクトップで利用できるほどの安定性を持っています。
-- small: smallチャンネルはstableとunstableのに種類があります。stableとunstableと同じ内容を持っていますがデスクトップ向けなバイナリが少ない。サーバにはsmallがおすすめです。
+- nixos-stable: 安定しているチャンネルで、アップデートはセキュリティフィックスのみ。バージョン番号がついています。
+- nixos-unstable: 最新チャンネル、stableより安定性の低いチャンネルが最新のパッケージと機能を利用できます。一般デスクトップで利用できるほどの安定性を持っています。
+- nixos-small: smallチャンネルはstableとunstableのに種類があります。stableとunstableと同じ内容を持っていますがデスクトップ向けなバイナリが少ない。サーバにはsmallがおすすめです。
+- nixpkgs-unstable
 
 ## Nixストア
 
@@ -68,8 +69,4 @@ Hydraは定期的にnixpkgsを取得し、各チャンネルのジョブをビ�
 
 -> [Hydra](http://hydra.nixos.org/)
 
-
-
-
-Hydra: Nix packages build farm
 

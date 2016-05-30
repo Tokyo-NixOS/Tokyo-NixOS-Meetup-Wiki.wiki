@@ -17,6 +17,7 @@ NixOSはNixパッケージマネジャーを利用したリナックスディス
 - [日々の手入れ](using-nixos)
 - [NixOSの仕組み](internals)
 - [configuration.nix](configuration.nix)
+- [パッケージの作成](packaging)
 
 - [cron](pages/cron.md) ([english](cron.en))
 - [systemd](systemd)
