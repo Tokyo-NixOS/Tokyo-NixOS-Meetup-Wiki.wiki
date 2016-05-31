@@ -302,6 +302,9 @@ in clangStdenv.mkDerivation rec {
 - 関数頭がシンプルで済む
 - Nix expressionだけでパッケージをビルドできます
 
+
+## 単独パッケージ
+
 `hello`パッケージの単独バージョンを見ましょう
 
 ```nix
@@ -317,6 +320,7 @@ stdenv.mkDerivation rec {
   };
 }
 ```
+
 ※ 単独パッケージは外部ツールのの連携はないので、`meta`キーは必要内です。
 
 このNix expressionを`hello.nix`に保存して、`nix-build hello.nix`を実行すれば、パッケージをビルドできます。  
@@ -362,6 +366,144 @@ stdenv.mkDerivation rec {
 簡単にいいますと`stdenv`と`fetchurl`が`pkgs`に含まれているので、`with`のおかげで`pkgs.stdenv.mkDerivation`や`pkgs.fetchurl`を書く必要がなく、`pkgs`を省略できます。
 
 
+## 単独パッケージ -> nixpkgs
 
 
+単独パッケージの作成が終わったら、`nixpkgs`に登録する事はできます。
 
+まずはローカルに`nixpkgs`のクローンを作ります:
+
+```
+# git clone https://github.com/NixOS/nixpkgs.git
+# cd nixpkgs
+```
+
+`nixpkgs`にはNixで利用すべてのパッケージとNixOS関連のソースコードが管理されています。
+
+トップレベルフォルダーは
+
+- `doc`: `nixpkgs`のドキュメンテーション
+- `lib`: Nix言語のライブラリ関数
+- `maintainers`: メンテナ用のスクリプト等
+- `nixos`: NixOS関連コード
+- `pkgs`: パッケージ
+
+パッケージは`pkg`フォルダーの下に入ります、`pkg`以下はカテゴリ毎にフォルダーがあります。  
+パッケージをどのフォルダーに置くにルールが曖昧で、一番カンタンのは似たパッケージを探し、そのパッケージと同じカテゴリに置けば良いです。
+
+例としては先程の単独パッケージを利用します。  
+`hello`はすでに`nixpkgs`に存在しますので、パッケージ名を`my-hello`に変更します。
+
+`my-hello.nix`:
+
+```nix
+{ pkgs ? import <nixpkgs> {} }: 
+with pkgs;
+
+stdenv.mkDerivation rec {
+  name = "my-hello-2.10";
+
+  src = fetchurl {
+    url = "mirror://gnu/hello/${name}.tar.gz";
+    sha256 = "0ssi1wpaf7plaswqqjwigppsg5fyh99vdlb9kzl7c9lng89ndq1i";
+  };
+}
+```
+
+プールリクエストのためにパッケージ専用ブランチを作りましょう:
+
+```bash
+# git checkout -b pkg/my-hello
+```
+
+`hello`は`pkgs/applications/misc/`の下にありますので、`my-hello`も同様に`pkgs/applications/misc/`に置きましょう。
+まずはフォルダーを作ります。
+
+```bash
+# mkdir pkgs/applications/misc/my-hello/
+```
+
+`nixpkgs`ではパッケージのNix expression名を`default.nix`にする決まりがあります。
+
+```bash
+# cp my-hello.nix pkgs/applications/misc/my-hello/default.nix
+```
+
+次のステップは`my-hello`をパッケージリストに登録します、`nixpkgs`のパッケージリストは`pkgs/top-level/all-packages.nix`にあります。
+
+パッケージリストは瀬戸であり、書くパッケージはキーであります。
+書き方は:
+
+```
+  キー = callPackage パス 引数;
+```
+
+`callPackage`は`import`の様にNix expressionをインポートし、他のパッケージを読み込んだNix expressionのスコープに共有します。
+
+`hello`パッケージの記述を確認しましょう
+
+```
+  hello = callPackage ../applications/misc/hello { };
+```
+
+`my-hello`のパッケージ定義
+
+```
+  my-hello = callPackage ../applications/misc/my-hello { };
+```
+
+残りは`my-hello`のNix expressionの関数頭の修正と`meta`キーの追加。
+
+単独パッケージの関数頭は
+
+```
+{ pkgs ? import <nixpkgs> {} }: 
+with pkgs;
+```
+
+`callPackage`のおかげで`pkgs`のすべてのキーは関数頭で利用できます。  
+そのためNix Expressionに利用するパッケージを関数頭に入れればいいです。  
+`my-hello`は`stdenv`と`fetchurl`を利用しますので、次のように関数頭を修正します。
+
+```
+{ stdenv, fetchurl }: 
+```
+
+※ `with pkgs;`は不要となりますので、行ごとを削除します。
+
+後は`mkDerivation`の`meta`を追加すれば完成します。
+
+`hello`パッケージの`meta`セットを確認しましょう
+
+```
+  meta = {
+    # パッケージの概要、一行内で「.」をつけないです
+    description = "A program that produces a familiar, friendly greeting";
+    # パッケージの紹介
+    longDescription = ''
+      GNU Hello is a program that prints "Hello, world!" when you run it.
+      It is fully customizable.
+    '';
+    # パッケージのホームページ
+    homepage = http://www.gnu.org/software/hello/manual/;
+    # パッケージのライセンス
+    license = stdenv.lib.licenses.gpl3Plus;
+    # パッケージのメンテナ
+    maintainers = [ stdenv.lib.maintainers.eelco ];
+    # パッケージの対応プラットフォーム
+    platforms = stdenv.lib.platforms.all;
+  };
+```
+
+`license`に設定するは`stdenv.lib.licenses`セットのキーとなります、ライセンス一覧は`lib/licenses.nix`で確認できます。
+
+`maintainers`はパッケージメンテナのリストとなります、自分をメンテナに設定する場合は`lib/maintainers.nix`に自分の情報を追加する必要があります。
+
+`platforms`はパッケージが対応するプラットフォームになります、プラットフォーム一覧は`lib/platforms.nix`で確認できます。
+
+パッケージが完成しましたら、`nix-build`コマンドでビルドできます。
+`nixpkgs`のルートフォルダーに
+
+```bash
+# nix-build -A my-hello
+```
