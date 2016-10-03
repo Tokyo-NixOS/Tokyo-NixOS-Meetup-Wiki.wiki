@@ -160,3 +160,42 @@ $ nix-env -qaP 'linux'
     };
   };
 ```
+
+### 複数nixpkgsバージョンのパッケージを利用する
+
+
+```nix
+{ config, pkgs, ... }:
+
+
+let
+
+  # 16.09 チャンネル
+  pkgs-1609     = import (fetchTarball https://github.com/nixos/nixpkgs-channels/archive/nixos-16.09.tar.gz) {};
+
+  # unstable チャンネル
+  pkgs-unstable = import (fetchTarball https://github.com/nixos/nixpkgs-channels/archive/nixos-unstable.tar.gz) {};
+
+  # 特定なコミットのパッケージ
+  pkgs-58d44a3  = import (fetchTarball https://github.com/nixos/nixpkgs/archive/58d44a3.tar.gz) {};
+
+in
+{
+
+  #...
+
+  environment.systemPackages = [
+    pkgs.tree
+
+    # 16.09 pkgs
+    pkgs-1609.hello
+
+    # unstable pkgs
+    pkgs-unstable.htop
+
+    # 58d44a3 pkgs
+    pkgs-58d44a3.wireguard
+  ];
+
+}
+```
