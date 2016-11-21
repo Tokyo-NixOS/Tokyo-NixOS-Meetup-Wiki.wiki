@@ -325,14 +325,14 @@ $ nixos-generate-config --root /mnt
 エディターは`nano`しか入っていないので、vim派の人は
 
 ```bash
-$ nix-env -i vim
+$ nix-env -iA nixos.vim
 $ echo "set backspace=2" > ~/.vimrc
 ```
 
 emacs派の人は
 
 ```bash
-$ nix-env -i emacs
+$ nix-env -iA nixos.emacs
 ```
 
 のコマンドで好きなエディターを利用できます。(ネットワーク必要)
